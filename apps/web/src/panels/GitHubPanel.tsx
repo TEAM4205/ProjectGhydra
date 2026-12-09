@@ -43,6 +43,8 @@ export function GitHubPanel() {
     return (
       <div className="pv">
         <div className="pv-h">Vincular GitHub</div>
+        <a className="dev-type" href="/auth/login"><span className="codicon codicon-github" /> Iniciar sesión con GitHub</a>
+        <div className="dev-note">O usa un token personal:</div>
         <input className="pv-in" type="password" autoComplete="off" value={input} placeholder="Token personal (PAT)" aria-label="Token de GitHub" onChange={(e) => setInput(e.target.value)} />
         <button className="dev-type" disabled={!input.trim() || !!busy} onClick={() => run('Conectando…', async () => { const u = await getUser(input.trim()); link(input.trim(), u.login); setInput('') })}><span className="codicon codicon-github" /> Vincular</button>
         {err && <div className="dev-note bad" role="alert">{err}</div>}
