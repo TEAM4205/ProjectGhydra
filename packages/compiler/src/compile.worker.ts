@@ -7,10 +7,15 @@ const TOOLCHAIN = 'vemu-toolchain-v1', OBJECTS = 'vemu-objects-v1'
 const BASE = ['--target=wasm32-wasip1', '-O1', '-fno-exceptions']
 
 // Los ~100 MB del compilador (wasm + sysroot) se piden con fetch: se guardan en la Cache API para no bajarlos otra vez
+declare const __YOWASP_VERSION__: string
+const BIG = /^(llvm\.core|llvm-resources)(-[^.]*)?\.(wasm|tar)$/ // los dos archivos grandes no van en el build (limite de Cloudflare): salen de jsDelivr
 const rawFetch = self.fetch.bind(self)
 self.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-  const url = input instanceof Request ? input.url : String(input)
-  if (!/\.(wasm|tar)$/.test(new URL(url, self.location.href).pathname)) return rawFetch(input, init)
+  let url = new URL(input instanceof Request ? input.url : String(input), self.location.href).href
+  const path = new URL(url).pathname
+  if (!/\.(wasm|tar)$/.test(path)) return rawFetch(input, init)
+  const big = BIG.exec(path.split('/').pop()!)
+  if (big && import.meta.env.PROD) { url = `https://cdn.jsdelivr.net/npm/@yowasp/clang@${__YOWASP_VERSION__}/gen/${big[1]}.${big[3]}`; input = url }
   const c = await caches.open(TOOLCHAIN)
   const hit = await c.match(url)
   if (hit) return hit
