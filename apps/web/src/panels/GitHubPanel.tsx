@@ -106,12 +106,8 @@ export function GitHubPanel() {
           {target && <select className="pv-in" value={branch} aria-label="Rama" onChange={(e) => setBranch(e.target.value)}>{branches.map((b) => <option key={b}>{b}</option>)}</select>}
           <button className="dev-type" disabled={!target || !branch || !!busy} onClick={doLink}>Vincular a esa rama</button>
           <div className="dev-note">Al hacer commit, los archivos con el mismo nombre que ya haya en la rama se sobrescriben.</div>
-          {token.startsWith('ghu_')
-            ? <div className="dev-note">Con la GitHub App no se pueden crear repositorios: créalo en github.com, instala la App en él y recarga la lista.</div>
-            : <>
           <input className="pv-in" value={newName} placeholder="…o crear un repositorio nuevo (privado)" aria-label="Nombre del repositorio nuevo" onChange={(e) => setNewName(e.target.value)} />
           <button className="dev-type" disabled={!/^[\w.-]+$/.test(newName.trim()) || !!busy} onClick={doCreate}><span className="codicon codicon-repo-create" /> Crear y vincular</button>
-            </>}
         </>
       )}
 
