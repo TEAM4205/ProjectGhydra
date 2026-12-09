@@ -17,6 +17,8 @@ async function call<T>(token: string, path: string, init: { method?: string; bod
 
 export const getUser = (t: string) => call<{ login: string }>(t, '/user')
 export const listRepos = (t: string) => call<Repo[]>(t, '/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator,organization_member')
+// Instalaciones de la GitHub App a las que tiene acceso el usuario (cuenta personal y organizaciones)
+export const listInstallations = (t: string) => call<{ installations: { account: { login: string } }[] }>(t, '/user/installations?per_page=100').then((r) => r.installations.map((i) => i.account.login))
 export const listBranches = (t: string, o: string, r: string) => call<{ name: string }[]>(t, `/repos/${o}/${r}/branches?per_page=100`).then((b) => b.map((x) => x.name))
 // Repo nuevo y privado, con un commit inicial (la rama tiene que existir para poder hacer push)
 export const createRepo = (t: string, name: string) => call<Repo>(t, '/user/repos', { method: 'POST', body: { name, private: true, auto_init: true } })

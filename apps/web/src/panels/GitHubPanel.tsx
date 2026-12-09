@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { changes, createRepo, fetchRepo, getUser, listBranches, listRepos, push, treeShas, type Repo } from '../lib/github.ts'
+import { changes, createRepo, fetchRepo, getUser, listBranches, listInstallations, listRepos, push, treeShas, type Repo } from '../lib/github.ts'
 import { useEditor } from '../store/editor.ts'
 import { useGithub } from '../store/github.ts'
 import { PROJECT_TYPES, activeProject, useProject } from '../store/project.ts'
 import { importProject } from '../store/projectActions.ts'
 
+const INSTALL_URL = 'https://github.com/apps/projectghydra/installations/new'
 type Change = Awaited<ReturnType<typeof changes>>
 
 // Vincular la cuenta (token personal), importar repos, vincular el proyecto abierto a una rama y hacer commit + push
@@ -17,6 +18,7 @@ export function GitHubPanel() {
   const [busy, setBusy] = useState(''), [msg, setMsg] = useState(''), [err, setErr] = useState('')
   const [target, setTarget] = useState(''), [branches, setBranches] = useState<string[]>([]), [branch, setBranch] = useState('')
   const [newName, setNewName] = useState(''), [commit, setCommit] = useState(''), [diff, setDiff] = useState<Change>([])
+  const [installs, setInstalls] = useState<string[] | null>(null) // cuentas donde está instalada la App (null = sin comprobar / token personal)
   const gh = project.github
   const files = { ...project.files, ...drafts }
 
@@ -24,7 +26,10 @@ export function GitHubPanel() {
     setBusy(label); setErr(''); setMsg('')
     try { await f() } catch (e) { setErr(e instanceof Error ? e.message : String(e)) } finally { setBusy('') }
   }
-  const reload = () => run('Cargando repositorios…', async () => setRepos(await listRepos(token)))
+  const reload = () => run('Cargando repositorios…', async () => {
+    setInstalls(token.startsWith('ghu_') ? await listInstallations(token) : null)
+    setRepos(await listRepos(token))
+  })
   useEffect(() => { if (token) void reload() }, [token]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // rama del repo elegido para vincular
     const r = repos.find((x) => x.full_name === target)
@@ -84,6 +89,13 @@ export function GitHubPanel() {
     <div className="pv">
       <div className="pv-row"><span className="codicon codicon-github" /> <b>{login}</b><span className="spacer" />
         <button className="dev-type" onClick={() => { unlink(); setRepos([]) }}>Cerrar sesión</button></div>
+      {installs && (
+        <div className={installs.length ? 'dev-note' : 'dev-note bad'} role={installs.length ? undefined : 'alert'}>
+          {installs.length ? <>App instalada en: <b>{installs.join(', ')}</b>. </> : <>La App aún no está instalada: sin eso no puede leer ni escribir en tus repositorios. </>}
+          <a href={INSTALL_URL}>{installs.length ? 'Instalar en otra cuenta u organización' : 'Instalar la App'}</a>
+          {' · '}<a href="#" onClick={(e) => { e.preventDefault(); void reload() }}>Ya la instalé, recargar</a>
+        </div>
+      )}
       {busy && <div className="dev-note" role="status">{busy}</div>}
       {err && <div className="dev-note bad" role="alert">{err}</div>}
       {msg && <div className="dev-note" role="status">{msg}</div>}
