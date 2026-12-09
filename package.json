@@ -1,0 +1,9 @@
+{
+  "name": "vemu",
+  "private": true,
+  "packageManager": "pnpm@12.28.0",
+  "scripts": {
+    "dev": "pnpm --filter @vemu/web dev",
+    "build": "pnpm -r build"
+  }
+}
