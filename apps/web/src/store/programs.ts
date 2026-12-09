@@ -16,6 +16,7 @@ type S = {
   selected: number // slot que edita el panel
   select: (i: number) => void
   setLoaded: (i: number, loaded: boolean) => void
+  load: (i: number, p: Program) => void // un programa compilado en el slot
   patch: (i: number, p: Partial<Program>) => void
 }
 
@@ -26,6 +27,7 @@ export const useProgram = create<S>()(
       selected: 0,
       select: (i) => set({ selected: i }),
       setLoaded: (i, loaded) => { useSystem.getState().transfer(2000); set({ slots: get().slots.map((p, k) => (k !== i ? p : loaded ? { icon: '921', name: `Program ${i + 1}`, desc: '', type: 'C++' } : null)) }) },
+      load: (i, p) => { useSystem.getState().transfer(2000); set({ slots: get().slots.map((s, k) => (k === i ? { ...p, name: p.name.slice(0, NAME_MAX), desc: p.desc.slice(0, DESC_MAX) } : s)) }) },
       patch: (i, p) =>
         set({
           slots: get().slots.map((s, k) =>

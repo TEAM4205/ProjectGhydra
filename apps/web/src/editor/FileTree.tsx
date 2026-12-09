@@ -41,7 +41,7 @@ function IconButton(p: { icon: string; label: string; onClick: () => void; disab
 }
 
 export function FileTree() {
-  const files = useProject((s) => s.files)
+  const files = useProject((s) => s.projects[s.activeId].files)
   const { writeFile, deletePath, renamePath } = useProject.getState()
   const editor = useEditor()
   const [sel, setSel] = useState<string | null>(null)

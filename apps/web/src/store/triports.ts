@@ -15,6 +15,7 @@ type S = {
   ports: Triport[]
   setMode: (i: number, m: TriportMode) => void // el valor se reinicia (las salidas digitales toman 0/1)
   cycle: (i: number) => void // siguiente modo de la lista; tras Digital Output (LOW) vuelve a Analog Input
+  put: (i: number, m: TriportMode, v: number) => void // modo y valor a la vez (los dispositivos ADI)
   setValue: (i: number, v: number) => void // lectura del sensor (entradas) o valor escrito por el programa (PWM/analógica)
 }
 
@@ -25,6 +26,7 @@ export const useTriports = create<S>()((set, get) => ({
   ports: Array.from({ length: TRIPORT_COUNT }, () => ({ mode: 'digitalLow', value: 0 })),
   setMode: (i, m) => set({ ports: patch(get().ports, i, { mode: m, value: RANGE[m][0] }) }),
   cycle: (i) => { const p = get().ports[i]; if (p) get().setMode(i, TRIPORT_MODES[(TRIPORT_MODES.indexOf(p.mode) + 1) % TRIPORT_MODES.length]) },
+  put: (i, m, v) => set({ ports: patch(get().ports, i, { mode: m, value: clamp(m, v) }) }),
   setValue: (i, v) => { const p = get().ports[i]; if (p) set({ ports: patch(get().ports, i, { ...p, value: clamp(p.mode, v) }) }) },
 }))
 

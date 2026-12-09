@@ -11,10 +11,13 @@ export type Device = { type: string; data: Record<string, unknown> }
 
 type S = {
   smart: (Device | null)[] // índice 0 = puerto 1
+  adi: (Device | null)[] // índice 0 = puerto A; los de 2 cables viven en el puerto impar (A, C, E, G) y ocupan también el siguiente
   selected: PortRef | null
   select: (p: PortRef | null) => void
   connect: (n: number, device: Device | null) => void
   setData: (n: number, patch: Record<string, unknown>) => void
+  connectAdi: (n: number, device: Device | null) => void
+  setAdiData: (n: number, patch: Record<string, unknown>) => void
 }
 
 // Puerto (1..21) de la primera radio conectada, o 0 si no hay ninguna: solo esa funciona
@@ -42,10 +45,13 @@ export const useDevices = create<S>()(
   persist(
     (set, get) => ({
       smart: Array.from({ length: SMART_PORTS }, () => null),
+      adi: Array.from({ length: ADI_PORTS }, () => null),
       selected: null,
       select: (selected) => set({ selected }),
       connect: (n, device) => set({ smart: at(get().smart, n, () => device) }),
       setData: (n, patch) => set({ smart: at(get().smart, n, (d) => d && { ...d, data: { ...d.data, ...patch } }) }),
+      connectAdi: (n, device) => set({ adi: at(get().adi, n, () => device) }),
+      setAdiData: (n, patch) => set({ adi: at(get().adi, n, (d) => d && { ...d, data: { ...d.data, ...patch } }) }),
     }),
     { name: 'vemu-devices' },
   ),

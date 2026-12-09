@@ -5,6 +5,8 @@ type EditorState = {
   tabs: string[]
   active: string | null
   drafts: Record<string, string> // texto sin guardar por ruta
+  reveal: { path: string; line: number; col: number } | null // posición a la que debe ir el editor (Problemas)
+  goto: (path: string, line: number, col: number) => void
   open: (path: string) => void
   close: (path: string) => void
   setDraft: (path: string, text: string) => void
@@ -19,6 +21,8 @@ export const useEditor = create<EditorState>()((set) => ({
   tabs: [],
   active: null,
   drafts: {},
+  reveal: null,
+  goto: (path, line, col) => set((s) => ({ tabs: s.tabs.includes(path) ? s.tabs : [...s.tabs, path], active: path, reveal: { path, line, col } })),
   open: (path) => set((s) => ({ tabs: s.tabs.includes(path) ? s.tabs : [...s.tabs, path], active: path })),
   close: (path) =>
     set((s) => {

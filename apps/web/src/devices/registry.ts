@@ -9,6 +9,7 @@ import { optical } from './optical/optical.tsx'
 import { vision } from './vision/vision.tsx'
 import { rotation } from './rotation/rotation.tsx'
 import { radio } from './radio/radio.tsx'
+import { adiDef } from './adi/adi.ts'
 
 // Un tipo de dispositivo tiene cuatro piezas: nombre, icono, pantalla del Brain (dibujada con las primitivas de gfx.ts)
 // y editor en VEMU (panel Dispositivo). Se añade a DEVICES con su definición; el resto de la app no cambia.
@@ -55,9 +56,13 @@ const TICK_MS = 50
 const w = window as unknown as { __vemuDevTick?: number }
 clearInterval(w.__vemuDevTick) // recarga en caliente: no acumular relojes
 w.__vemuDevTick = window.setInterval(() => {
-  const { smart, setData } = useDevices.getState()
+  const { smart, adi, setData, setAdiData } = useDevices.getState()
   smart.forEach((d, i) => {
     const patch = d && deviceDef(d.type)?.tick?.(d.data, TICK_MS / 1000)
     if (patch) setData(i + 1, patch)
+  })
+  adi.forEach((d, i) => {
+    const patch = d && adiDef(d.type)?.tick?.(d.data, TICK_MS / 1000)
+    if (patch) setAdiData(i + 1, patch)
   })
 }, TICK_MS)
