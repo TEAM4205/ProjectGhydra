@@ -16,7 +16,13 @@ async function call<T>(token: string, path: string, init: { method?: string; bod
 }
 
 export const getUser = (t: string) => call<{ login: string }>(t, '/user')
-export const listRepos = (t: string) => call<Repo[]>(t, '/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator,organization_member')
+// Un token de GitHub App (ghu_…) no puede usar /user/repos: solo ve los repos de las instalaciones de la App
+export async function listRepos(t: string) {
+  if (!t.startsWith('ghu_')) return call<Repo[]>(t, '/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator,organization_member')
+  const { installations } = await call<{ installations: { id: number }[] }>(t, '/user/installations?per_page=100')
+  const lists = await Promise.all(installations.map((i) => call<{ repositories: Repo[] }>(t, `/user/installations/${i.id}/repositories?per_page=100`)))
+  return lists.flatMap((l) => l.repositories) // shortcut: 100 repos por instalación, sin paginar
+}
 export const listBranches = (t: string, o: string, r: string) => call<{ name: string }[]>(t, `/repos/${o}/${r}/branches?per_page=100`).then((b) => b.map((x) => x.name))
 // Repo nuevo y privado, con un commit inicial (la rama tiene que existir para poder hacer push)
 export const createRepo = (t: string, name: string) => call<Repo>(t, '/user/repos', { method: 'POST', body: { name, private: true, auto_init: true } })
