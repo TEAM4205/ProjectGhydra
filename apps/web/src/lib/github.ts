@@ -11,7 +11,7 @@ async function call<T>(token: string, path: string, init: { method?: string; bod
     headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(init.body ? { 'Content-Type': 'application/json' } : {}) },
     body: init.body ? JSON.stringify(init.body) : undefined,
   })
-  if (!r.ok) throw new Error(`GitHub ${r.status}: ${(await r.json().catch(() => ({ message: r.statusText }))).message}`)
+  if (!r.ok) throw new Error(`GitHub ${r.status} (${init.method ?? 'GET'} ${path.split('?')[0]}): ${(await r.json().catch(() => ({ message: r.statusText }))).message}`)
   return r.json()
 }
 
